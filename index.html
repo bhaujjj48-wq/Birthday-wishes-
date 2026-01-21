@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Birthday Celebration</title>
+    <style>
+        /* --- Base Theme --- */
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #050505;
+            background-image: 
+                radial-gradient(circle at 50% 50%, #2a002a 0%, #000 100%);
+            color: white;
+            font-family: 'Segoe UI', sans-serif;
+            text-align: center;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* --- Instagram Badge (Top Right) --- */
+        .insta-badge {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            z-index: 1001;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50px;
+            padding: 6px 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            backdrop-filter: blur(5px);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .insta-badge:hover {
+            background: rgba(255, 0, 222, 0.2);
+            border-color: #ff00de;
+            transform: scale(1.05);
+        }
+
+        .badge-text { color: #ddd; font-size: 10px; text-transform: uppercase; }
+        .insta-icon { width: 16px; height: 16px; fill: white; }
+        .username { color: #fff; font-size: 12px; font-weight: bold; }
+
+        /* --- Music Toggle Button (Below Insta Badge) --- */
+        .music-btn {
+            position: fixed;
+            top: 55px; /* Thoda neeche taaki Insta badge se na takraye */
+            right: 10px;
+            z-index: 1001;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid #ff00de;
+            color: #fff;
+            border-radius: 30px;
+            padding: 5px 12px;
+            font-size: 12px;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .music-anim {
+            display: inline-block;
+            animation: spinMusic 2s linear infinite;
+        }
+        @keyframes spinMusic { 100% { transform: rotate(360deg); } }
+
+        /* --- Confetti --- */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        .main-container {
+            position: relative;
+            z-index: 60;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            padding-top: 60px;
+        }
+
+        /* --- Heading (Pink) --- */
+        h1 {
+            font-size: 2.8rem;
+            color: #ff00de;
+            text-shadow: 0 0 15px #ff00de;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-10px);}
+            60% {transform: translateY(-5px);}
+        }
+
+        /* --- Media Box --- */
+        .media-display {
+            width: 100%;
+            background: #000;
+            border: 2px solid #ff00de;
+            border-radius: 15px;
+            box-shadow: 0 0 25px rgba(255, 0, 222, 0.3);
+            overflow: hidden;
+            margin-bottom: 25px;
+            min-height: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        video, img {
+            width: 100%;
+            height: auto;
+            display: block;
+            max-height: 60vh;
+        }
+
+        /* Loading Spinner */
+        .loader {
+            display: none;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #ff00de;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            position: absolute;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* --- Shayari --- */
+        .shayari {
+            background: rgba(20, 20, 20, 0.8);
+            padding: 20px;
+            border-radius: 15px;
+            border-right: 4px solid #ff00de;
+            border-left: 4px solid #ff00de;
+            margin-bottom: 30px;
+            font-style: italic;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #fff;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+        }
+
+        /* --- Input & Share --- */
+        .edit-zone {
+            background: #151515;
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid #333;
+            box-shadow: 0 -5px 15px rgba(0,0,0,0.5);
+        }
+
+        .input-group { margin-bottom: 15px; text-align: left; }
+        label { display: block; margin-bottom: 5px; color: #ff00de; font-size: 14px; font-weight: bold; }
+
+        input[type="text"] {
+            width: 93%;
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            background: #333;
+            color: white;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .custom-file-upload {
+            display: inline-block;
+            width: 93%;
+            padding: 12px;
+            text-align: center;
+            background: #333;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 1px dashed #777;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+        .custom-file-upload:hover { background: #444; border-color: #ff00de; }
+
+        .share-btn {
+            background: linear-gradient(45deg, #444, #666);
+            color: white;
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin-top: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .share-btn.active {
+            background: #25D366;
+            box-shadow: 0 0 20px rgba(37, 211, 102, 0.6);
+        }
+        
+        .status-text {
+            font-size: 12px;
+            margin-top: 5px;
+            color: #aaa;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- AUDIO ELEMENT (Hidden) -->
+    <!-- Apni music file ka naam 'happy_birthday.mp3' rakhein -->
+    <audio id="bdayAudio" loop>
+        <source src="happy_birthday.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- INSTAGRAM BADGE -->
+    <a href="https://www.instagram.com/sachin_official_283/" target="_blank" class="insta-badge">
+        <span class="badge-text">Follow me</span>
+        <svg class="insta-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+        <span class="username">sachin_official_283</span>
+    </a>
+
+    <!-- MUSIC TOGGLE BUTTON -->
+    <button class="music-btn" onclick="toggleMusic()">
+        <span class="music-anim">🎵</span> Music On
+    </button>
+
+    <!-- Confetti -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <div class="main-container">
+        
+        <!-- Heading -->
+        <h1 id="bdayTitle">Happy Birthday! 🎂</h1>
+
+        <!-- Media Display -->
+        <div class="media-display" id="mediaBox">
+            <div class="loader" id="loader"></div>
+            <!-- Default Video -->
+            <video id="mainVideo" autoplay loop controls muted playsinline>
+                <source src="20260121_071144177~2.mp4" type="video/mp4">
+                Browser does not support video.
+            </video>
+        </div>
+
+        <!-- Shayari -->
+        <div class="shayari">
+            "Dua hai Ki Kamyabi ke har sikhar par aapka naam ho, 🚀<br>
+            Aapke har kadam par duniya ka salam ho, 👏<br>
+            Himmat se mushkilon ka samna karna, 💪<br>
+            Hamari dua hai ki waqt bhi ek din aapka gulam ho! ⏳"<br>
+            <br>
+            <b>Enjoy Your Special Day! 🥳🎈</b>
+        </div>
+
+        <!-- Upload & Share Zone -->
+        <div class="edit-zone">
+            <h3 style="margin-top:0; color:#ffd700;">✨ Share Your Wish ✨</h3>
+            
+            <div class="input-group">
+                <label>Enter Name:</label>
+                <input type="text" id="nameInput" placeholder="Apna ya Friend ka Naam Likhein...">
+            </div>
+
+            <div class="input-group">
+                <label>Upload Photo (To Share):</label>
+                <label class="custom-file-upload">
+                    📸 Gallery se Photo Select Karein
+                    <!-- Only Images allowed for reliable API sharing -->
+                    <input type="file" id="fileInput" accept="image/*" style="display: none;">
+                </label>
+                <div id="uploadStatus" class="status-text"></div>
+            </div>
+
+            <!-- Share Button -->
+            <button id="waShareBtn" class="share-btn" onclick="shareToWhatsapp()" disabled>
+                Upload Photo First or Enter Name
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- CONFIGURATION ---
+        // Yahan apni ImgBB API Key paste karein:
+        const API_KEY = "YOUR_IMGBB_API_KEY"; 
+
+        // --- MUSIC CONTROL ---
+        const audio = document.getElementById('bdayAudio');
+        const musicBtn = document.querySelector('.music-btn');
+        let isPlaying = false;
+
+        function toggleMusic() {
+            if (isPlaying) {
+                audio.pause();
+                musicBtn.innerHTML = '<span>🔇</span> Music Off';
+                isPlaying = false;
+            } else {
+                audio.play();
+                musicBtn.innerHTML = '<span class="music-anim">🎵</span> Music On';
+                isPlaying = true;
+            }
+        }
+
+        // Try Autoplay on first interaction (Browser policy workaround)
+        window.addEventListener('click', () => {
+            if (!isPlaying) {
+                audio.play().then(() => {
+                    isPlaying = true;
+                    musicBtn.innerHTML = '<span class="music-anim">🎵</span> Music On';
+                }).catch(e => console.log("Audio block until interaction"));
+            }
+        }, { once: true });
+
+
+        // --- Confetti Logic ---
+        const canvas = document.getElementById("confetti-canvas");
+        const ctx = canvas.getContext("2d");
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        let particles = [];
+        const colors = ["#ff00de", "#00eaff", "#ffd700", "#ffffff"];
+
+        function initConfetti() {
+            for (let i = 0; i < 150; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    w: Math.random() * 8 + 4,
+                    h: Math.random() * 8 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    speed: Math.random() * 4 + 2,
+                    angle: Math.random() * 360
+                });
+            }
+        }
+        function drawConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.y += p.speed;
+                p.angle += 2;
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.angle * Math.PI / 180);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                ctx.restore();
+                if (p.y > canvas.height) { p.y = -10; p.x = Math.random() * canvas.width; }
+            });
+            requestAnimationFrame(drawConfetti);
+        }
+        initConfetti();
+        drawConfetti();
+
+        // --- VARIABLES & LOGIC ---
+        let uploadedImageUrl = ""; 
+        const title = document.getElementById('bdayTitle');
+        const nameInput = document.getElementById('nameInput');
+        const waBtn = document.getElementById('waShareBtn');
+        const mediaBox = document.getElementById('mediaBox');
+        const fileInput = document.getElementById('fileInput');
+        const loader = document.getElementById('loader');
+        const statusText = document.getElementById('uploadStatus');
+
+        // --- 1. LOAD FROM URL (Recipient View) ---
+        window.onload = function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const sharedName = urlParams.get('name');
+            const sharedImage = urlParams.get('img');
+            
+            if(sharedName) {
+                title.innerText = "Happy Birthday " + sharedName + "! 🎂";
+                nameInput.value = sharedName;
+            }
+
+            if(sharedImage) {
+                mediaBox.innerHTML = `<img src="${sharedImage}" style="width:100%; border-radius:15px;">`;
+            }
+            
+            // Note: Video autoplay is generally muted by browsers
+            document.getElementById('mainVideo').play().catch(e => console.log("Video Autoplay Blocked"));
+        }
+
+        // --- 2. UPLOAD IMAGE TO API ---
+        fileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            // Show Loading
+            loader.style.display = "block";
+            statusText.innerText = "Uploading... Please wait (2-5 seconds)";
+            statusText.style.color = "#ffd700";
+            waBtn.disabled = true;
+            waBtn.style.background = "#444";
+
+            // Local Preview
+            const localUrl = URL.createObjectURL(file);
+            mediaBox.innerHTML = "";
+            mediaBox.appendChild(loader); 
+            const img = document.createElement('img');
+            img.src = localUrl;
+            img.style.opacity = "0.5"; 
+            mediaBox.appendChild(img);
+
+            // API Upload Logic
+            const formData = new FormData();
+            formData.append("image", file);
+
+            fetch(`https://api.imgbb.com/1/upload?key=${API_KEY}`, {
+                method: "POST",
+                body: formData
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    uploadedImageUrl = result.data.url; 
+                    img.style.opacity = "1";
+                    loader.style.display = "none";
+                    statusText.innerText = "✅ Upload Successful! Ready to Share.";
+                    statusText.style.color = "#00ff00";
+                    activateButton();
+                } else {
+                    statusText.innerText = "❌ Upload Failed. Check API Key.";
+                    statusText.style.color = "red";
+                    loader.style.display = "none";
+                }
+            })
+            .catch(error => {
+                console.error("Error:", error);
+                statusText.innerText = "❌ Error uploading image.";
+                loader.style.display = "none";
+            });
+        });
+
+        // --- 3. NAME INPUT LOGIC ---
+        nameInput.addEventListener('input', function() {
+            const val = this.value.trim();
+            if (val) {
+                title.innerText = "Happy Birthday " + val + "! 🎂";
+                activateButton();
+            } else {
+                title.innerText = "Happy Birthday! 🎂";
+            }
+        });
+
+        function activateButton() {
+            if(nameInput.value.trim() !== "" || uploadedImageUrl !== "") {
+                waBtn.disabled = false;
+                waBtn.classList.add('active');
+                waBtn.innerHTML = 'Share on WhatsApp 🟢';
+            }
+        }
+
+        // --- 4. SHARE LOGIC ---
+        function shareToWhatsapp() {
+            const name = nameInput.value.trim();
+            let baseUrl = window.location.href.split('?')[0];
+            
+            let params = [];
+            if(name) params.push(`name=${encodeURIComponent(name)}`);
+            if(uploadedImageUrl) params.push(`img=${encodeURIComponent(uploadedImageUrl)}`);
+            
+            let finalUrl = baseUrl;
+            if(params.length > 0) {
+                finalUrl = `${baseUrl}?${params.join('&')}`;
+            }
+
+            const message = `🎉 Special Birthday Surprise! 🎂\n\n${name ? name + ' ne' : 'Kisine'} tumhare liye ek photo bheji hai. Neeche link par click karke dekho! 👇\n\n`;
+            
+            const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(message + finalUrl)}`;
+            window.open(whatsappUrl, '_blank');
+        }
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+    </script>
+</body>
+</html>
